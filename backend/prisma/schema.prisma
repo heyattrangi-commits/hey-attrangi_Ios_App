@@ -1,0 +1,138 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  PATIENT
+  CAREGIVER
+  DOCTOR
+  ADMIN
+}
+
+model User {
+  id           String      @id @default(auto()) @map("_id") @db.ObjectId
+  name         String
+  email        String      @unique
+  role         UserRole    @default(PATIENT)
+  onboardingCompleted Boolean @default(false)
+  phone        String?
+  age          Int?
+  gender       String?
+  profilePhoto String?
+  passwordHash String?
+  googleSub    String?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  bookings     Booking[]
+  moods        MoodEntry[]
+  sessions     Session[]   @relation("UserSessions")
+
+  @@index([googleSub])
+}
+
+model Therapist {
+  id              String    @id @default(auto()) @map("_id") @db.ObjectId
+  name            String
+  profileImage    String
+  specialization  String
+  experienceYears Int
+  languages       String[]
+  sessionPrice    Float
+  bio             String
+  nextAvailableAt DateTime
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+}
+
+model Session {
+  id           String     @id @default(auto()) @map("_id") @db.ObjectId
+  therapistId  String
+  userId       String?
+  date         DateTime
+  time         String
+  status       String
+  sessionLink  String
+  channelName  String?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  user         User?      @relation("UserSessions", fields: [userId], references: [id])
+
+  @@index([therapistId])
+  @@index([userId])
+}
+
+model Booking {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  therapistId String
+  userId      String
+  reason      String
+  sessionDate DateTime
+  sessionTime String
+  price       Float
+  status      String
+  paymentStatus String @default("PENDING")
+  meetingId   String?
+  meetUrl     String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user        User      @relation(fields: [userId], references: [id])
+
+  @@index([therapistId])
+  @@index([userId])
+}
+
+model MoodEntry {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId       String
+  moodScore    Int
+  /// VERY_BAD | BAD | NEUTRAL | GOOD | GREAT (optional for legacy rows)
+  moodKey      String?
+  emotionTags  String[]
+  note         String
+  date         DateTime
+  energyLevel  Int?
+  stressLevel  Int?
+  sleepQuality Int?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user        User     @relation(fields: [userId], references: [id])
+
+  @@index([userId, date])
+}
+
+enum DoctorStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+// Read from app-heyattrangi doctors collection.
+model Doctor {
+  id                    String       @id @default(auto()) @map("_id") @db.ObjectId
+  userId                String       @unique @db.ObjectId
+  fullName              String?
+  profilePhoto          String?
+  primarySpecialization String?
+  specialization        String?
+  yearsOfExperience     Int?
+  consultationFee       Float?
+  languagesSpoken       String[]     @default([])
+  bio                   String?      @db.String
+  status                DoctorStatus @default(PENDING)
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+
+  @@map("doctors")
+  @@index([status])
+}
