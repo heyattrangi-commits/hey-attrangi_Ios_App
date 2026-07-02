@@ -50,15 +50,24 @@ router.post("/signup", async (req, res) => {
 
 router.post("/login", async (req, res) => {
   const schema = z.object({
-    email: z.string().email(),
+    email: z.string().min(1), // Relaxed from .email() to support phone or email
     password: z.string().min(1)
   });
 
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "Invalid payload" });
-  const { email, password } = parsed.data;
+  const { email: identifier, password } = parsed.data;
 
-  const user = await prisma.user.findUnique({ where: { email } });
+  // Search by email or phone
+  const user = await prisma.user.findFirst({
+    where: {
+      OR: [
+        { email: identifier },
+        { phone: identifier }
+      ]
+    }
+  });
+
   if (!user) return res.status(401).json({ error: "Invalid credentials" });
 
   if (!user.passwordHash) return res.status(401).json({ error: "Use Google sign-in for this account" });

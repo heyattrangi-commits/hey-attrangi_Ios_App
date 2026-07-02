@@ -8,7 +8,7 @@ class AIService {
     func generateResponse(userMessage: String, completion: @escaping (String) -> Void) {
         // If user isn't logged in yet, fall back to local mock responses.
         guard let token = KeychainManager.shared.getToken(),
-              let url = URL(string: "http://localhost:8080/ai/chat")
+              let url = URL(string: "http://10.0.10.57:8080/ai/chat")
         else {
             DispatchQueue.global().asyncAfter(deadline: .now() + 1.0) {
                 let responses = [
@@ -65,7 +65,7 @@ class AIService {
     /// POST /ai/summary — same session id convention as chat (`patient_<userId>`).
     func fetchSummary(completion: @escaping (Result<String, Error>) -> Void) {
         guard let token = KeychainManager.shared.getToken(),
-              let url = URL(string: "http://localhost:8080/ai/summary")
+              let url = URL(string: "http://10.0.10.57:8080/ai/summary")
         else {
             DispatchQueue.main.async {
                 completion(.failure(NSError(

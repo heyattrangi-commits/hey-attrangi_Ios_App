@@ -3,61 +3,85 @@ import UIKit
 
 struct SignupView: View {
     @Environment(\.presentationMode) var presentationMode
+    @EnvironmentObject var appState: AppState
     @StateObject private var viewModel = AuthViewModel()
     
     var body: some View {
         ZStack {
+            // Premium Background Gradient
+            LinearGradient(
+                colors: [Color.teal.opacity(0.1), Color(.systemBackground)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            .ignoresSafeArea()
+            
             ScrollView {
-                VStack(spacing: 20) {
-                    Text("Create Account")
-                        .font(.largeTitle)
-                        .fontWeight(.bold)
-                        .padding(.top, 20)
-                        .padding(.bottom, 10)
+                VStack(spacing: 24) {
+                    VStack(spacing: 8) {
+                        Text("Create Account")
+                            .font(.system(size: 34, weight: .bold))
+                            .tracking(-0.5)
+                        
+                        Text("Join our community for wellness")
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                    }
+                    .padding(.top, 40)
                     
                     VStack(spacing: 16) {
-                        Picker("Role", selection: $viewModel.role) {
-                            Text("Patient").tag("PATIENT")
-                            Text("Caregiver").tag("CAREGIVER")
-                            Text("Doctor").tag("DOCTOR")
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("I am a...")
+                                .font(.caption)
+                                .fontWeight(.semibold)
+                                .foregroundColor(.secondary)
+                                .padding(.leading, 4)
+                            
+                            Picker("Role", selection: $viewModel.role) {
+                                Text("Patient").tag("PATIENT")
+                                Text("Caregiver").tag("CAREGIVER")
+                                Text("Doctor").tag("DOCTOR")
+                            }
+                            .pickerStyle(.segmented)
                         }
-                        .pickerStyle(.segmented)
                         
-                        TextField("Full Name", text: $viewModel.name)
-                            .textFieldStyle(RoundedBorderTextFieldStyle())
+                        CustomInputField(title: "Full Name", placeholder: "John Doe", text: $viewModel.name)
+                        CustomInputField(title: "Email", placeholder: "john@example.com", text: $viewModel.email, keyboardType: .emailAddress)
+                        CustomInputField(title: "Phone", placeholder: "+1234567890", text: $viewModel.phone, keyboardType: .phonePad)
                         
-                        TextField("Email", text: $viewModel.email)
-                            .textFieldStyle(RoundedBorderTextFieldStyle())
-                            .textInputAutocapitalization(.never)
-                            .keyboardType(.emailAddress)
+                        HStack(spacing: 16) {
+                            CustomInputField(title: "Age", placeholder: "25", text: $viewModel.age, keyboardType: .numberPad)
+                            CustomInputField(title: "Gender", placeholder: "Optional", text: $viewModel.gender)
+                        }
                         
-                        TextField("Phone", text: $viewModel.phone)
-                            .textFieldStyle(RoundedBorderTextFieldStyle())
-                            .keyboardType(.phonePad)
-                        
-                        TextField("Age", text: $viewModel.age)
-                            .textFieldStyle(RoundedBorderTextFieldStyle())
-                            .keyboardType(.numberPad)
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Password")
+                                .font(.caption)
+                                .fontWeight(.semibold)
+                                .foregroundColor(.secondary)
+                                .padding(.leading, 4)
                             
-                        TextField("Gender (optional)", text: $viewModel.gender)
-                            .textFieldStyle(RoundedBorderTextFieldStyle())
-                            
-                        SecureField("Password", text: $viewModel.password)
-                            .textFieldStyle(RoundedBorderTextFieldStyle())
+                            SecureField("Create a password", text: $viewModel.password)
+                                .padding()
+                                .background(Color(.secondarySystemBackground))
+                                .cornerRadius(12)
+                        }
                     }
                     .padding(.horizontal)
                     
                     if let error = viewModel.errorMessage {
-                        Text(error)
-                            .foregroundColor(.red)
-                            .font(.caption)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal)
+                        HStack {
+                            Image(systemName: "exclamationmark.triangle.fill")
+                            Text(error)
+                        }
+                        .foregroundColor(.red)
+                        .font(.caption)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal)
                     }
                     
                     PrimaryButton(title: "Create Account") {
-                        viewModel.signup {
-                            // On Success go back to login
+                        viewModel.signup(appState: appState) {
                             presentationMode.wrappedValue.dismiss()
                         }
                     }
@@ -73,7 +97,30 @@ struct SignupView: View {
                 LoadingView()
             }
         }
-        .navigationTitle("Sign Up")
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+struct CustomInputField: View {
+    var title: String
+    var placeholder: String
+    @Binding var text: String
+    var keyboardType: UIKeyboardType = .default
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title)
+                .font(.caption)
+                .fontWeight(.semibold)
+                .foregroundColor(.secondary)
+                .padding(.leading, 4)
+            
+            TextField(placeholder, text: $text)
+                .padding()
+                .background(Color(.secondarySystemBackground))
+                .cornerRadius(12)
+                .keyboardType(keyboardType)
+                .textInputAutocapitalization(.never)
+        }
     }
 }

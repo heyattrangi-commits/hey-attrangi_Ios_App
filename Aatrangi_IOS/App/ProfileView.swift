@@ -23,7 +23,7 @@ struct ProfileView: View {
             .padding(.top, 12)
             .padding(.bottom, 28)
         }
-        .background(Color(.systemGroupedBackground))
+        .background(Color.attrangiBackground)
         .navigationTitle("Profile")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
@@ -66,8 +66,8 @@ struct ProfileView: View {
         .padding(.horizontal, 16)
         .background(
             RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(Color(.systemBackground))
-                .shadow(color: .black.opacity(0.06), radius: 12, x: 0, y: 4)
+                .fill(Color.attrangiCard)
+                .shadow(color: .black.opacity(0.1), radius: 12, x: 0, y: 4)
         )
     }
 
@@ -102,7 +102,7 @@ struct ProfileView: View {
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 14)
-                    .background(Color.teal)
+                    .background(Color.attrangiOrange)
                     .foregroundColor(.white)
                     .cornerRadius(14)
             }
@@ -115,8 +115,8 @@ struct ProfileView: View {
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 14)
-                    .background(Color(.systemRed).opacity(0.12))
-                    .foregroundColor(.red)
+                    .background(Color.attrangiRed.opacity(0.12))
+                    .foregroundColor(.attrangiRed)
                     .cornerRadius(14)
             }
         }
@@ -126,11 +126,12 @@ struct ProfileView: View {
     private func row(_ title: String, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text(title)
-                .foregroundColor(.secondary)
+                .foregroundColor(.white.opacity(0.7))
             Spacer(minLength: 16)
             Text(value)
                 .multilineTextAlignment(.trailing)
                 .fontWeight(.medium)
+                .foregroundColor(.white)
         }
     }
 
@@ -203,7 +204,7 @@ private struct ProfileAvatarView: View {
     let displayName: String?
     var emailFallback: String? = nil
     var size: CGFloat = 96
-    var ringColor: Color = .teal
+    var ringColor: Color = .attrangiOrange
 
     private var trimmedURL: String? {
         let s = photoURL?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -216,7 +217,7 @@ private struct ProfileAvatarView: View {
             Circle()
                 .fill(
                     LinearGradient(
-                        colors: [ringColor.opacity(0.85), Color.cyan.opacity(0.65)],
+                        colors: [ringColor.opacity(0.85), Color.attrangiCoral.opacity(0.65)],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
                     )

@@ -13,146 +13,193 @@ struct HomeView: View {
     ]
     
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                
-                // 1️⃣ Header Greeting
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(viewModel.greeting)
-                        .font(.largeTitle)
-                        .fontWeight(.bold)
+        ZStack {
+            Color.attrangiBackground.ignoresSafeArea()
+            
+            ScrollView {
+                VStack(alignment: .leading, spacing: 32) { // Increased vertical spacing
                     
-                    Text("How are you feeling today?")
-                        .font(.body)
-                        .foregroundColor(.secondary)
-                }
-                .padding(.horizontal)
-                .padding(.top, 10)
-                
-                // 2️⃣ Upcoming Session Card
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("Upcoming Session")
-                        .font(.headline)
-                        .padding(.horizontal)
-                    
-                    CardView {
-                        if let session = viewModel.upcomingSession {
-                            VStack(alignment: .leading, spacing: 16) {
-                                HStack {
-                                    VStack(alignment: .leading) {
-                                        Text(session.therapistName)
-                                            .font(.headline)
-                                        Text("\(session.date.formatted(date: .abbreviated, time: .omitted)) • \(session.time)")
-                                            .font(.subheadline)
-                                            .foregroundColor(.secondary)
-                                    }
-                                    Spacer()
-                                    Image(systemName: "video.fill")
-                                        .foregroundColor(.blue)
-                                        .font(.title2)
-                                }
-                                
-                                Button(action: {
-                                    if let url = URL(string: session.sessionLink) {
-                                        openURL(url)
-                                    }
-                                }) {
-                                    Text("Join Session")
-                                        .font(.subheadline)
-                                        .fontWeight(.semibold)
-                                        .foregroundColor(.white)
-                                        .frame(maxWidth: .infinity)
-                                        .padding(.vertical, 12)
-                                        .background(Color.blue)
-                                        .cornerRadius(8)
-                                }
-                            }
-                        } else {
-                            Text("No upcoming sessions")
-                                .foregroundColor(.secondary)
-                                .frame(maxWidth: .infinity, alignment: .center)
-                                .padding(.vertical, 10)
-                        }
+                    // 1️⃣ Header Greeting
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(viewModel.greeting)
+                            .font(.system(size: 34, weight: .bold))
+                            .foregroundColor(.white)
+                        
+                        Text("How are you feeling today?")
+                            .font(.system(size: 17))
+                            .foregroundColor(.white.opacity(0.6))
                     }
                     .padding(.horizontal)
-                }
-                
-                // 3️⃣ Feature Cards
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("Explore")
-                        .font(.headline)
-                        .padding(.horizontal)
+                    .padding(.top, 20)
                     
-                    LazyVGrid(columns: columns, spacing: 16) {
-                        NavigationLink(destination: AIChatView()) {
-                            CardView {
-                                FeatureCard(icon: "message.fill",
+                    // 2️⃣ Upcoming Session Card
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Upcoming Session")
+                            .font(.headline)
+                            .foregroundColor(.white)
+                            .padding(.horizontal)
+                        
+                        CardView {
+                            if let session = viewModel.upcomingSession {
+                                VStack(alignment: .leading, spacing: 16) {
+                                    HStack {
+                                        VStack(alignment: .leading) {
+                                            Text(session.therapistName)
+                                                .font(.headline)
+                                                .foregroundColor(.white)
+                                            Text("\(session.date.formatted(date: .abbreviated, time: .omitted)) • \(session.time)")
+                                                .font(.subheadline)
+                                                .foregroundColor(.gray)
+                                        }
+                                        Spacer()
+                                        Image(systemName: "video.fill")
+                                            .foregroundColor(.attrangiOrange)
+                                            .font(.title2)
+                                    }
+                                    
+                                    Button(action: {
+                                        if let url = URL(string: session.sessionLink) {
+                                            openURL(url)
+                                        }
+                                    }) {
+                                        Text("Join Session")
+                                            .font(.subheadline)
+                                            .fontWeight(.semibold)
+                                            .foregroundColor(.white)
+                                            .frame(maxWidth: .infinity)
+                                            .padding(.vertical, 12)
+                                            .background(Color.attrangiOrange)
+                                            .cornerRadius(12)
+                                    }
+                                }
+                            } else {
+                                Text("No upcoming sessions")
+                                    .foregroundColor(.gray)
+                                    .frame(maxWidth: .infinity, alignment: .center)
+                                    .padding(.vertical, 10)
+                            }
+                        }
+                        .padding(.horizontal)
+                    }
+                    
+                    // 3️⃣ Feature Cards
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Explore")
+                            .font(.headline)
+                            .foregroundColor(.white)
+                            .padding(.horizontal)
+                        
+                        LazyVGrid(columns: columns, spacing: 20) { // Increased spacing
+                            NavigationLink(destination: AIChatView()) {
+                                FeatureCard(icon: "sparkles",
                                             title: "Talk to AI",
                                             description: "Chat with your companion",
-                                            color: .purple)
+                                            color: .attrangiCoral)
                             }
-                        }
-                        
-                        NavigationLink(destination: TherapistListView()) {
-                            CardView {
-                                FeatureCard(icon: "magnifyingglass",
+                            
+                            NavigationLink(destination: TherapistListView()) {
+                                FeatureCard(icon: "person.2.fill",
                                             title: "Find Therapist",
                                             description: "Browse professionals",
-                                            color: .blue)
+                                            color: .attrangiRed)
                             }
-                        }
-                        
-                        NavigationLink(destination: MoodTrackerView()) {
-                            CardView {
-                                FeatureCard(icon: "face.smiling.fill",
+                            
+                            NavigationLink(destination: MoodTrackerView()) {
+                                FeatureCard(icon: "heart.fill",
                                             title: "Log Mood",
                                             description: "Track your emotions",
-                                            color: .orange)
+                                            color: .attrangiYellow)
                             }
-                        }
-                        
-                        NavigationLink(destination: SessionListView()) {
-                            CardView {
-                                FeatureCard(icon: "calendar",
+                            
+                            NavigationLink(destination: SessionListView()) {
+                                FeatureCard(icon: "calendar.badge.clock",
                                             title: "My Sessions",
                                             description: "View schedule",
-                                            color: .green)
+                                            color: .attrangiOrange)
                             }
                         }
-                    }
-                    .padding(.horizontal)
-                }
-                
-                // 4️⃣ Mood Trend Section
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("Your Mood Trend")
-                        .font(.headline)
                         .padding(.horizontal)
+                    }
                     
-                    CardView {
-                        if #available(iOS 16.0, *) {
-                            Chart {
-                                ForEach(viewModel.recentMoodEntries) { entry in
-                                    LineMark(
-                                        x: .value("Day", entry.date, unit: .day),
-                                        y: .value("Mood", entry.moodScore)
-                                    )
-                                    .symbol(Circle())
-                                    .interpolationMethod(.catmullRom)
+                    // 4️⃣ Mood Trend Section
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Your Mood Trend")
+                            .font(.headline)
+                            .foregroundColor(.white)
+                            .padding(.horizontal)
+                        
+                        CardView {
+                            if #available(iOS 16.0, *) {
+                                Chart {
+                                    ForEach(viewModel.recentMoodEntries) { entry in
+                                        LineMark(
+                                            x: .value("Day", entry.date, unit: .day),
+                                            y: .value("Mood", entry.moodScore)
+                                        )
+                                        .foregroundStyle(
+                                            LinearGradient(
+                                                colors: [.attrangiYellow, .attrangiRed],
+                                                startPoint: .leading,
+                                                endPoint: .trailing
+                                            )
+                                        )
+                                        .lineStyle(StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
+                                        .symbol {
+                                            Circle()
+                                                .fill(Color.white)
+                                                .frame(width: 8, height: 8)
+                                                .overlay(Circle().stroke(Color.attrangiOrange, lineWidth: 2))
+                                        }
+                                        .interpolationMethod(.catmullRom)
+                                        
+                                        AreaMark(
+                                            x: .value("Day", entry.date, unit: .day),
+                                            y: .value("Mood", entry.moodScore)
+                                        )
+                                        .foregroundStyle(
+                                            LinearGradient(
+                                                colors: [.attrangiYellow.opacity(0.2), .attrangiRed.opacity(0.05)],
+                                                startPoint: .top,
+                                                endPoint: .bottom
+                                            )
+                                        )
+                                        .interpolationMethod(.catmullRom)
+                                    }
                                 }
+                                .frame(height: 180)
+                                .chartYScale(domain: 0...10)
+                                .chartXAxis {
+                                    AxisMarks(values: .stride(by: .day)) { _ in
+                                        AxisTick().foregroundStyle(.white.opacity(0.1))
+                                        AxisGridLine().foregroundStyle(.white.opacity(0.1))
+                                        AxisValueLabel().foregroundStyle(.gray)
+                                    }
+                                }
+                                .chartYAxis {
+                                    AxisMarks(position: .leading) { _ in
+                                        AxisGridLine().foregroundStyle(.white.opacity(0.05))
+                                        AxisValueLabel().foregroundStyle(.gray)
+                                    }
+                                }
+                            } else {
+                                Text("Charts available in iOS 16+")
+                                    .foregroundColor(.gray)
+                                    .frame(height: 180)
                             }
-                            .frame(height: 200)
-                            .chartYScale(domain: 0...10)
-                        } else {
-                            Text("Charts available in iOS 16+")
-                                .foregroundColor(.secondary)
-                                .frame(height: 200)
+                        }
+                        .padding(.horizontal)
+                        
+                        if viewModel.recentMoodEntries.count < 2 {
+                            Text("Start logging your mood to see your personal trend.")
+                                .font(.caption)
+                                .foregroundColor(.gray)
+                                .padding(.horizontal)
+                                .padding(.top, 4)
                         }
                     }
-                    .padding(.horizontal)
+                    
+                    Spacer(minLength: 40)
                 }
-                
-                Spacer(minLength: 40)
             }
         }
         .navigationTitle("Home")

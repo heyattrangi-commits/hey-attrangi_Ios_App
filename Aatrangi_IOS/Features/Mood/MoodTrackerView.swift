@@ -31,7 +31,7 @@ struct MoodTrackerView: View {
                 .padding(.bottom, 100)
             }
             .scrollDismissesKeyboard(.interactively)
-            .background(Color(.systemGroupedBackground))
+            .background(Color.attrangiBackground)
 
             saveBar
         }
@@ -106,9 +106,10 @@ struct MoodTrackerView: View {
         moodCard {
             Text("How do you feel right now?")
                 .font(.headline)
+                .foregroundColor(.white)
             Text("Tap the face that fits best. You can adjust intensity below.")
                 .font(.subheadline)
-                .foregroundColor(.secondary)
+                .foregroundColor(.gray)
 
             LazyVGrid(
                 columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 5),
@@ -130,12 +131,13 @@ struct MoodTrackerView: View {
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 10)
-                        .background(selected ? Color.orange.opacity(0.12) : Color(.secondarySystemGroupedBackground))
+                        .background(selected ? Color.attrangiYellow.opacity(0.2) : Color.attrangiCard)
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                         .overlay(
                             RoundedRectangle(cornerRadius: 12)
-                                .stroke(selected ? Color.orange : Color(.separator), lineWidth: selected ? 2 : 1)
+                                .stroke(selected ? Color.attrangiYellow : Color.white.opacity(0.1), lineWidth: selected ? 2 : 1)
                         )
+                        .shadow(color: selected ? Color.attrangiYellow.opacity(0.3) : Color.clear, radius: 4)
                     }
                     .buttonStyle(.plain)
                 }
@@ -159,9 +161,10 @@ struct MoodTrackerView: View {
         moodCard {
             Text("What’s going on?")
                 .font(.headline)
+                .foregroundColor(.white)
             Text("Pick any that apply. Add your own short tag if you like.")
                 .font(.subheadline)
-                .foregroundColor(.secondary)
+                .foregroundColor(.gray)
 
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 92), spacing: 8)], alignment: .leading, spacing: 8) {
                 ForEach(MoodPresetTags.all, id: \.self) { tag in
@@ -406,7 +409,7 @@ struct MoodTrackerView: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
-                .background(Color.orange)
+                .background(Color.attrangiOrange)
                 .foregroundColor(.white)
                 .clipShape(RoundedRectangle(cornerRadius: 14))
             }
@@ -423,12 +426,12 @@ struct MoodTrackerView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.systemBackground))
+        .background(Color.attrangiCard)
         .clipShape(RoundedRectangle(cornerRadius: 16))
-        .shadow(color: .black.opacity(0.04), radius: 8, x: 0, y: 4)
+        .shadow(color: .black.opacity(0.1), radius: 8, x: 0, y: 4)
         .overlay(
             RoundedRectangle(cornerRadius: 16)
-                .stroke(Color(.separator).opacity(0.35), lineWidth: 1)
+                .stroke(Color.white.opacity(0.05), lineWidth: 1)
         )
     }
 }

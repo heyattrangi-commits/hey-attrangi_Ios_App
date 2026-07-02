@@ -11,6 +11,7 @@ struct MoodHistoryView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Your 7-Day Trend")
                         .font(.headline)
+                        .foregroundColor(.white)
                         .padding(.horizontal)
                     
                     if #available(iOS 16.0, *) {
@@ -24,14 +25,14 @@ struct MoodHistoryView: View {
                                     )
                                     .symbol(Circle())
                                     .interpolationMethod(.catmullRom)
-                                    .foregroundStyle(Color.blue.gradient)
+                                    .foregroundStyle(Color.attrangiOrange.gradient)
                                     
                                     AreaMark(
                                         x: .value("Date", entry.date, unit: .day),
                                         y: .value("Score", entry.moodScore)
                                     )
                                     .interpolationMethod(.catmullRom)
-                                    .foregroundStyle(Color.blue.opacity(0.1).gradient)
+                                    .foregroundStyle(Color.attrangiOrange.opacity(0.1).gradient)
                                 }
                             }
                             .frame(height: 220)
@@ -55,6 +56,7 @@ struct MoodHistoryView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Recent Logs")
                         .font(.headline)
+                        .foregroundColor(.white)
                         .padding(.horizontal)
                     
                     LazyVStack(spacing: 16) {
@@ -67,7 +69,9 @@ struct MoodHistoryView: View {
                 
                 Spacer(minLength: 40)
             }
+            .padding(.top, 10)
         }
+        .background(Color.attrangiBackground)
         .navigationTitle("Mood History")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -78,9 +82,9 @@ struct MoodHistoryCard: View {
     
     var moodColor: Color {
         switch entry.moodScore {
-        case 1...3: return .red
-        case 4...6: return .yellow
-        case 7...10: return .green
+        case 1...3: return .attrangiRed
+        case 4...6: return .attrangiYellow
+        case 7...10: return .attrangiOrange
         default: return .gray
         }
     }
@@ -120,8 +124,8 @@ struct MoodHistoryCard: View {
                                     .font(.caption2)
                                     .padding(.horizontal, 10)
                                     .padding(.vertical, 4)
-                                    .background(Color(.systemGray6))
-                                    .foregroundColor(.primary)
+                                    .background(Color.attrangiBackground)
+                                    .foregroundColor(.white)
                                     .cornerRadius(8)
                             }
                         }
@@ -131,7 +135,7 @@ struct MoodHistoryCard: View {
                 if !entry.note.isEmpty {
                     Text(entry.note)
                         .font(.subheadline)
-                        .foregroundColor(.primary)
+                        .foregroundColor(.white)
                 }
             }
         }

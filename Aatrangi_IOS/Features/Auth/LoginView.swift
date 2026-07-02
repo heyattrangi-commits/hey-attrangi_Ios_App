@@ -8,69 +8,118 @@ struct LoginView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                VStack(spacing: 24) {
+                // Premium Dark Background
+                Color.attrangiBackground
+                    .ignoresSafeArea()
+                
+                VStack(spacing: 32) {
                     Spacer()
                     
-                    VStack(spacing: 8) {
-                        Text("Welcome Back")
-                            .font(.system(size: 32, weight: .bold))
+                    VStack(spacing: 12) {
+                        Image(systemName: "heart.text.square.fill")
+                            .font(.system(size: 60))
+                            .foregroundColor(.attrangiOrange)
+                            .padding(.bottom, 8)
                         
-                        Text("Hey Attrangi is here for you")
+                        Text("Welcome Back")
+                            .font(.system(size: 34, weight: .bold))
+                            .foregroundColor(.white)
+                            .tracking(-0.5)
+                        
+                        Text("Your companion for mental wellness")
                             .font(.subheadline)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(.gray)
                     }
                     .padding(.bottom, 20)
                     
-                    VStack(spacing: 16) {
-                        TextField("Email / Phone", text: $viewModel.email)
-                            .textFieldStyle(RoundedBorderTextFieldStyle())
-                            .textInputAutocapitalization(.never)
-                            .keyboardType(.emailAddress)
-                            .padding(.horizontal)
+                    VStack(spacing: 20) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Email or Phone")
+                                .font(.caption)
+                                .fontWeight(.semibold)
+                                .foregroundColor(.gray)
+                                .padding(.leading, 4)
+                            
+                            TextField("Enter your email or phone", text: $viewModel.email)
+                                .padding()
+                                .background(Color.attrangiCard)
+                                .cornerRadius(12)
+                                .foregroundColor(.white)
+                                .textInputAutocapitalization(.never)
+                                .keyboardType(.emailAddress)
+                        }
                         
-                        SecureField("Password", text: $viewModel.password)
-                            .textFieldStyle(RoundedBorderTextFieldStyle())
-                            .padding(.horizontal)
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Password")
+                                .font(.caption)
+                                .fontWeight(.semibold)
+                                .foregroundColor(.gray)
+                                .padding(.leading, 4)
+                            
+                            SecureField("Enter your password", text: $viewModel.password)
+                                .padding()
+                                .background(Color.attrangiCard)
+                                .cornerRadius(12)
+                                .foregroundColor(.white)
+                        }
                     }
+                    .padding(.horizontal)
                     
                     if let error = viewModel.errorMessage {
-                        Text(error)
-                            .foregroundColor(.red)
-                            .font(.caption)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal)
+                        HStack {
+                            Image(systemName: "exclamationmark.triangle.fill")
+                            Text(error)
+                        }
+                        .foregroundColor(.attrangiRed)
+                        .font(.caption)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal)
                     }
                     
-                    PrimaryButton(title: "Login") {
-                        viewModel.login(appState: appState)
-                    }
-                    .padding(.horizontal)
-                    .padding(.top, 10)
-                    .disabled(viewModel.isLoading)
-
-                    Button(action: {
-                        viewModel.loginWithGoogle(appState: appState)
-                    }) {
-                        Text("Continue with Google")
-                            .font(.headline)
-                            .foregroundColor(.primary)
+                    VStack(spacing: 16) {
+                        PrimaryButton(title: "Sign In") {
+                            viewModel.login(appState: appState)
+                        }
+                        .disabled(viewModel.isLoading)
+                        
+                        HStack {
+                            Rectangle().frame(height: 1).foregroundColor(Color.attrangiCard)
+                            Text("OR").font(.caption2).foregroundColor(.gray)
+                            Rectangle().frame(height: 1).foregroundColor(Color.attrangiCard)
+                        }
+                        .padding(.vertical, 8)
+                        
+                        Button(action: {
+                            viewModel.loginWithGoogle(appState: appState)
+                        }) {
+                            HStack(spacing: 12) {
+                                Image(systemName: "g.circle.fill")
+                                    .font(.title3)
+                                Text("Continue with Google")
+                                    .fontWeight(.semibold)
+                            }
+                            .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 14)
-                            .background(Color(.systemBackground))
+                            .background(Color.attrangiCard)
                             .overlay(
                                 RoundedRectangle(cornerRadius: 12)
-                                    .stroke(Color(.systemGray4), lineWidth: 1)
+                                    .stroke(Color.gray.opacity(0.3), lineWidth: 1)
                             )
                             .cornerRadius(12)
+                        }
                     }
                     .padding(.horizontal)
-                    .disabled(viewModel.isLoading)
                     
                     NavigationLink(destination: SignupView()) {
-                        Text("Don't have an account? Create one")
-                            .font(.callout)
-                            .fontWeight(.medium)
-                            .foregroundColor(.blue)
+                        HStack {
+                            Text("Don't have an account?")
+                                .foregroundColor(.gray)
+                            Text("Create one")
+                                .fontWeight(.bold)
+                                .foregroundColor(.attrangiOrange)
+                        }
+                        .font(.callout)
                     }
                     .padding(.top, 10)
                     

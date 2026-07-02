@@ -41,7 +41,7 @@ class AuthViewModel: ObservableObject {
         }
     }
     
-    func signup(onSuccess: @escaping () -> Void) {
+    func signup(appState: AppState, onSuccess: @escaping () -> Void) {
         errorMessage = nil
         
         guard !name.isEmpty else {
@@ -70,7 +70,10 @@ class AuthViewModel: ObservableObject {
             DispatchQueue.main.async {
                 self?.isLoading = false
                 switch result {
-                case .success(_):
+                case .success(let (user, needsOnboarding)):
+                    if let token = KeychainManager.shared.getToken() {
+                        appState.login(token: token, user: user, needsOnboarding: needsOnboarding)
+                    }
                     onSuccess()
                 case .failure(let error):
                     self?.errorMessage = error.localizedDescription

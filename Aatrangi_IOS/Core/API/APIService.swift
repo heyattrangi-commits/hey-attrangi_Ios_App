@@ -6,8 +6,12 @@ class APIService {
     private init() {}
 
     // Change this to your deployed backend base URL (Render/Vercel).
-    // Example: https://your-app.onrender.com
+    // For local development, simulators can use localhost.
+    #if targetEnvironment(simulator)
     private let baseURL = URL(string: "http://localhost:8080")!
+    #else
+    private let baseURL = URL(string: "http://192.168.0.121:8080")!
+    #endif
 
     private lazy var decoder: JSONDecoder = {
         let d = JSONDecoder()
@@ -25,6 +29,7 @@ class APIService {
         let url = baseURL.appendingPathComponent(path)
         var req = URLRequest(url: url)
         req.httpMethod = method
+        req.timeoutInterval = 15 // 15 seconds timeout
         req.setValue("application/json", forHTTPHeaderField: "Accept")
 
         if let body = body {
@@ -40,14 +45,19 @@ class APIService {
     }
 
     private func run<T: Decodable>(_ req: URLRequest, completion: @escaping (Result<T, Error>) -> Void) {
+        print("🚀 [API Request] \(req.httpMethod ?? "GET") \(req.url?.absoluteString ?? "")")
+        
         URLSession.shared.dataTask(with: req) { [weak self] data, response, error in
             if let error = error {
+                print("❌ [API Network Error] \(error.localizedDescription)")
                 completion(.failure(error))
                 return
             }
 
             let status = (response as? HTTPURLResponse)?.statusCode ?? 0
             let body = data ?? Data()
+            
+            print("✅ [API Response] Status: \(status)")
 
             if !(200...299).contains(status) {
                 let message: String
@@ -56,6 +66,7 @@ class APIService {
                 } else {
                     message = String(data: body, encoding: .utf8) ?? "Request failed"
                 }
+                print("⚠️ [API Server Error] \(message)")
                 completion(.failure(NSError(domain: "", code: status, userInfo: [NSLocalizedDescriptionKey: message])))
                 return
             }
@@ -65,6 +76,7 @@ class APIService {
                 let decoded = try self.decoder.decode(T.self, from: body)
                 completion(.success(decoded))
             } catch {
+                print("📦 [API Decoding Error] \(error)")
                 completion(.failure(error))
             }
         }.resume()

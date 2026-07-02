@@ -1,6 +1,18 @@
 import SwiftUI
 
 struct MainTabView: View {
+    init() {
+        // Set tab bar appearance for a consistent charcoal look
+        let appearance = UITabBarAppearance()
+        appearance.configureWithOpaqueBackground()
+        appearance.backgroundColor = UIColor.attrangiBackground
+        
+        UITabBar.appearance().standardAppearance = appearance
+        if #available(iOS 15.0, *) {
+            UITabBar.appearance().scrollEdgeAppearance = appearance
+        }
+    }
+
     var body: some View {
         TabView {
             NavigationStack {
@@ -38,6 +50,6 @@ struct MainTabView: View {
                 Label("Profile", systemImage: "person")
             }
         }
-        .tint(.teal)
+        .tint(.attrangiOrange)
     }
 }

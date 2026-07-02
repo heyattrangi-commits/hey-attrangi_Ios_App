@@ -22,34 +22,35 @@ struct AIChatView: View {
     }
 
     private var headerSection: some View {
-        ZStack(alignment: .topTrailing) {
-            VStack(spacing: 10) {
-                BotExpressionView(expression: viewModel.botExpression, baseURL: botAssetBaseURL)
-
-                Text("\(viewModel.botExpression) MODE")
-                    .font(.caption2)
-                    .fontWeight(.bold)
-                    .foregroundColor(.secondary)
-                    .tracking(1.2)
-
-                if let hint = viewModel.summarizeHint {
-                    Text(hint)
-                        .font(.caption)
-                        .fontWeight(.medium)
-                        .foregroundColor(.orange)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 20)
+        VStack(spacing: 16) {
+            ZStack(alignment: .topTrailing) {
+                VStack(spacing: 12) {
+                    BotExpressionView(expression: viewModel.botExpression, baseURL: botAssetBaseURL)
+                    
+                    VStack(spacing: 4) {
+                        Text("\(viewModel.botExpression.uppercased()) MODE")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundColor(.attrangiOrange)
+                            .tracking(2.0)
+                        
+                        if let hint = viewModel.summarizeHint {
+                            Text(hint)
+                                .font(.system(size: 12))
+                                .foregroundColor(.white.opacity(0.6))
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, 40)
+                        }
+                    }
                 }
+                .frame(maxWidth: .infinity)
+                .padding(.top, 24)
+                
+                chatOptionsMenu
+                    .padding(.trailing, 16)
+                    .padding(.top, 8)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.top, 16)
-            .padding(.bottom, 8)
-
-            chatOptionsMenu
-                .padding(.trailing, 12)
-                .padding(.top, 8)
         }
-        .frame(maxWidth: .infinity)
+        .background(Color.attrangiBackground)
     }
 
     /// Hamburger menu: reset chat and generate session summary (matches web affordances).
@@ -90,6 +91,7 @@ struct AIChatView: View {
                 Text("How can I help you today?")
                     .font(.title2)
                     .fontWeight(.bold)
+                    .foregroundColor(.white)
 
                 VStack(spacing: 12) {
                     ForEach(PragyaChatMode.all) { mode in
@@ -99,21 +101,31 @@ struct AIChatView: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(mode.title)
                                     .font(.headline)
-                                    .foregroundColor(viewModel.selectedModeId == mode.id ? Color.orange : Color.primary)
+                                    .foregroundColor(.white)
                                 Text(mode.description)
                                     .font(.subheadline)
-                                    .foregroundColor(.secondary)
+                                    .foregroundColor(.white.opacity(0.7))
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(16)
                             .background(
-                                RoundedRectangle(cornerRadius: 16)
-                                    .fill(viewModel.selectedModeId == mode.id ? Color.orange.opacity(0.12) : Color(.systemBackground))
+                                ZStack {
+                                    if viewModel.selectedModeId == mode.id {
+                                        LinearGradient(
+                                            colors: [.attrangiCoral, .attrangiRed],
+                                            startPoint: .topLeading,
+                                            endPoint: .bottomTrailing
+                                        )
+                                    } else {
+                                        Color.attrangiCard
+                                    }
+                                }
                             )
+                            .cornerRadius(16)
                             .overlay(
                                 RoundedRectangle(cornerRadius: 16)
-                                    .stroke(viewModel.selectedModeId == mode.id ? Color.orange.opacity(0.6) : Color(.separator), lineWidth: viewModel.selectedModeId == mode.id ? 2 : 1)
+                                    .stroke(viewModel.selectedModeId == mode.id ? Color.white.opacity(0.5) : Color.white.opacity(0.1), lineWidth: 1)
                             )
                         }
                         .buttonStyle(.plain)
@@ -125,11 +137,12 @@ struct AIChatView: View {
                     Button(action: { viewModel.startChat() }) {
                         Text("Start Chatting")
                             .fontWeight(.bold)
+                            .foregroundColor(.white)
                             .padding(.horizontal, 24)
                             .padding(.vertical, 14)
+                            .background(viewModel.selectedModeId != nil ? Color.attrangiOrange : Color.gray)
+                            .cornerRadius(12)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.orange)
                     .disabled(viewModel.selectedModeId == nil)
                 }
                 .padding(.top, 8)
@@ -137,7 +150,7 @@ struct AIChatView: View {
             .padding(20)
         }
         .frame(maxWidth: .infinity)
-        .background(Color(.systemGroupedBackground))
+        .background(Color.attrangiBackground)
     }
 
     private var chatSection: some View {
@@ -241,38 +254,26 @@ struct BotExpressionView: View {
     let baseURL: String
 
     var body: some View {
-        let url = URL(string: "\(baseURL)/\(expression).jpg")
         ZStack {
-            RoundedRectangle(cornerRadius: 18)
-                .fill(Color(.systemGray6))
-            if let url {
-                AsyncImage(url: url) { phase in
-                    switch phase {
-                    case .success(let image):
-                        image
-                            .resizable()
-                            .aspectRatio(contentMode: .fill)
-                    default:
-                        fallback
-                    }
-                }
-            } else {
-                fallback
-            }
-        }
-        .frame(width: 160, height: 160)
-        .clipShape(RoundedRectangle(cornerRadius: 18))
-    }
+            Circle()
+                .fill(Color.attrangiCard)
+                .frame(width: 120, height: 120)
+                .overlay(
+                    Circle()
+                        .stroke(
+                            LinearGradient(colors: [.attrangiYellow.opacity(0.6), .clear], startPoint: .top, endPoint: .bottom),
+                            lineWidth: 2
+                        )
+                )
+                .shadow(color: .attrangiYellow.opacity(0.2), radius: 15)
 
-    private var fallback: some View {
-        VStack(spacing: 2) {
-            Image(systemName: "face.smiling.fill")
-                .font(.title2)
-                .foregroundColor(.orange)
-            Text("AI")
-                .font(.caption2)
-                .foregroundColor(.secondary)
+            Image("AICompanionBot")
+                .resizable()
+                .aspectRatio(contentMode: .fill)
+                .frame(width: 120, height: 120)
+                .clipShape(Circle())
         }
+        .frame(width: 120, height: 120)
     }
 }
 

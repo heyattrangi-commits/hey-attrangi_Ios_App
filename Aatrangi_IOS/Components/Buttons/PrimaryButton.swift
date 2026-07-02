@@ -11,8 +11,8 @@ struct PrimaryButton: View {
                 .foregroundColor(.white)
                 .frame(maxWidth: .infinity)
                 .padding()
-                .background(Color.blue)
-                .cornerRadius(10)
+                .background(Color.attrangiOrange)
+                .cornerRadius(12)
         }
     }
 }

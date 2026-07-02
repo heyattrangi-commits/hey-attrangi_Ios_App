@@ -14,9 +14,10 @@ struct TherapistListView: View {
                         TextField("Search names, specializations...", text: $viewModel.searchText)
                             .autocapitalization(.none)
                             .disableAutocorrection(true)
+                            .foregroundColor(.white)
                     }
                     .padding(10)
-                    .background(Color(.systemGray6))
+                    .background(Color.attrangiCard)
                     .cornerRadius(10)
                     
                     Button(action: {
@@ -24,9 +25,9 @@ struct TherapistListView: View {
                     }) {
                         Image(systemName: "slider.horizontal.3")
                             .padding(10)
-                            .background(Color(.systemGray6))
+                            .background(Color.attrangiCard)
                             .cornerRadius(10)
-                            .foregroundColor(.primary)
+                            .foregroundColor(.white)
                     }
                 }
                 .padding(.horizontal)
@@ -46,6 +47,7 @@ struct TherapistListView: View {
             }
             .padding(.top, 10)
         }
+        .background(Color.attrangiBackground)
         .navigationTitle("Therapists")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -62,11 +64,11 @@ struct TherapistCard: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(therapist.name)
                         .font(.headline)
-                        .foregroundColor(.primary)
+                        .foregroundColor(.white)
                     
                     Text(therapist.specialization)
                         .font(.subheadline)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(.gray)
                     
                     HStack {
                         Image(systemName: "briefcase.fill")
@@ -80,7 +82,7 @@ struct TherapistCard: View {
                         Text("₹\(Int(therapist.sessionPrice))/session")
                             .font(.subheadline)
                             .fontWeight(.semibold)
-                            .foregroundColor(.blue)
+                            .foregroundColor(.attrangiRed)
                         Spacer()
                         VStack(alignment: .trailing, spacing: 2) {
                             Text("Next slot:")
@@ -111,20 +113,36 @@ struct TherapistAvatar: View {
                         .resizable()
                         .aspectRatio(contentMode: .fill)
                 default:
-                    Image(systemName: "person.circle.fill")
-                        .resizable()
-                        .aspectRatio(contentMode: .fill)
-                        .foregroundColor(.blue.opacity(0.7))
+                    Circle()
+                        .fill(
+                            LinearGradient(
+                                colors: [.attrangiOrange, .attrangiRed],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        .overlay(
+                            Image(systemName: "person.fill")
+                                .foregroundColor(.white.opacity(0.8))
+                        )
                 }
             }
             .frame(width: size, height: size)
             .clipShape(Circle())
         } else {
-            Image(systemName: image.isEmpty ? "person.circle.fill" : image)
-                .resizable()
-                .aspectRatio(contentMode: .fill)
+            Circle()
+                .fill(
+                    LinearGradient(
+                        colors: [.attrangiCoral, .attrangiYellow],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
                 .frame(width: size, height: size)
-                .foregroundColor(.blue.opacity(0.7))
+                .overlay(
+                    Image(systemName: "person.fill")
+                        .foregroundColor(.white.opacity(0.8))
+                )
         }
     }
 }
